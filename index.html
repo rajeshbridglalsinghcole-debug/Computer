@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rajesh Bridglalsingh – Computer Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0f0e;
+      --surface: #121918;
+      --card: #161d1c;
+      --border: #1f2c2b;
+      --accent: #00e5c0;
+      --accent2: #00a88a;
+      --text: #e8f0ef;
+      --muted: #7a9694;
+      --danger: #ff5757;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(11,15,14,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 3rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.35;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,229,192,0.12) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.2s forwards;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 30px; height: 1px;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.35s forwards;
+    }
+    .hero h1 span { color: var(--accent); }
+
+    .hero-sub {
+      font-family: var(--font-mono);
+      font-size: clamp(0.9rem, 2vw, 1.15rem);
+      color: var(--muted);
+      margin-bottom: 3rem;
+      margin-top: 1rem;
+      max-width: 540px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s forwards;
+    }
+
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.65s forwards;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0b0f0e;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #00ffda; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,229,192,0.3); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    /* ── STATS STRIP ── */
+    .stats {
+      display: flex; gap: 0; flex-wrap: wrap;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative; z-index: 1;
+    }
+    .stat {
+      flex: 1; min-width: 160px;
+      padding: 2rem 2.5rem;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 0.4rem;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 3rem; position: relative; z-index: 1; }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 0.6rem;
+      margin-bottom: 1.2rem;
+    }
+    .section-label::after {
+      content: '';
+      height: 1px; flex: 1;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      max-width: 600px;
+    }
+
+    /* ── SERVICES ── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 3rem;
+    }
+
+    .service-card {
+      background: var(--card);
+      padding: 2.2rem;
+      position: relative;
+      transition: background 0.25s;
+      overflow: hidden;
+    }
+    .service-card:hover { background: #1c2827; }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+
+    .service-icon {
+      width: 44px; height: 44px;
+      border-radius: 8px;
+      background: rgba(0,229,192,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(0,229,192,0.2);
+    }
+
+    .service-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.01em;
+    }
+    .service-card p {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ── WHY US ── */
+    #why { background: var(--surface); }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-top: 3rem;
+    }
+
+    .why-list { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .why-item {
+      display: flex; gap: 1.2rem; align-items: flex-start;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .why-item:hover { border-color: var(--accent2); background: var(--card); }
+
+    .why-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      padding: 0.3rem 0.5rem;
+      border: 1px solid rgba(0,229,192,0.3);
+      border-radius: 3px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .why-item h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .why-item p { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+
+    .terminal {
+      background: #0d1514;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+    }
+    .terminal-bar {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.8rem 1rem;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .t-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .t-dot:nth-child(1) { background: #ff5f56; }
+    .t-dot:nth-child(2) { background: #ffbd2e; }
+    .t-dot:nth-child(3) { background: #27c93f; }
+    .terminal-body { padding: 1.5rem; }
+    .terminal-line {
+      font-size: 0.8rem;
+      line-height: 2;
+      color: var(--muted);
+    }
+    .terminal-line .prompt { color: var(--accent); margin-right: 0.5rem; }
+    .terminal-line .cmd { color: var(--text); }
+    .terminal-line .out { color: #6fcf97; }
+    .terminal-line .warn { color: #f2994a; }
+
+    /* ── CONTACT ── */
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-top: 3rem;
+    }
+
+    .contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .contact-item {
+      display: flex; align-items: center; gap: 1.2rem;
+      padding: 1.4rem 1.8rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.25s;
+    }
+    .contact-item:hover { border-color: var(--accent); transform: translateX(6px); }
+
+    .contact-icon {
+      width: 40px; height: 40px;
+      border-radius: 6px;
+      background: rgba(0,229,192,0.1);
+      border: 1px solid rgba(0,229,192,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .contact-item-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .contact-item-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    .contact-form-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+    }
+    .contact-form-wrap h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+      position: relative; z-index: 1;
+    }
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .footer-copy span { color: var(--accent); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { padding: 7rem 1.5rem 4rem; }
+      section { padding: 4rem 1.5rem; }
+      .stats { flex-direction: column; }
+      .stat { border-right: none; border-bottom: 1px solid var(--border); }
+      .why-grid { grid-template-columns: 1fr; }
+      .contact-wrapper { grid-template-columns: 1fr; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">RB Computer Service</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="tel:18687871518" class="btn btn-primary" style="padding:0.6rem 1.4rem; font-size:0.78rem;">📞 Call Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-tag">Trinidad &amp; Tobago · Est. Local Experts</div>
+  <h1>Your Computer,<br><span>Fixed Right.</span></h1>
+  <p class="hero-sub">
+    Professional computer repair and IT services by Rajesh Bridglalsingh.
+    Fast diagnostics, honest pricing, and reliable results — every time.
+  </p>
+  <div class="hero-cta">
+    <a href="tel:18687871518" class="btn btn-primary">📞 1-868-787-1518</a>
+    <a href="#services" class="btn btn-ghost">View Services</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><span class="stat-number">24h</span><span class="stat-label">Fast Turnaround</span></div>
+  <div class="stat"><span class="stat-number">100%</span><span class="stat-label">Satisfaction Goal</span></div>
+  <div class="stat"><span class="stat-number">All</span><span class="stat-label">Brands Serviced</span></div>
+  <div class="stat"><span class="stat-number">Local</span><span class="stat-label">TT Based &amp; Trusted</span></div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-label">What We Offer</div>
+  <h2 class="section-title">Expert Services for Every Problem</h2>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🖥️</div>
+      <h3>Hardware Repair</h3>
+      <p>Screen replacements, motherboard repairs, power issues, overheating fixes, and more for desktops and laptops.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">⚙️</div>
+      <h3>Software Troubleshooting</h3>
+      <p>OS reinstallation, driver updates, system slowdowns, crashes, and error resolution on Windows and more.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🛡️</div>
+      <h3>Virus &amp; Malware Removal</h3>
+      <p>Deep scans, complete removal of viruses, ransomware, spyware, and security hardening to keep you protected.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💾</div>
+      <h3>Data Recovery</h3>
+      <p>Recovery from failed drives, accidental deletion, and corrupted storage. We work to rescue your important files.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🌐</div>
+      <h3>Network Setup</h3>
+      <p>Home and office Wi-Fi configuration, router setup, network troubleshooting, and secure connection advice.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">⬆️</div>
+      <h3>Upgrades &amp; Optimization</h3>
+      <p>RAM upgrades, SSD installations, performance tuning, and custom builds to breathe new life into old machines.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="section-label">Why Choose Us</div>
+  <h2 class="section-title">Reliable, Local &amp; Honest</h2>
+
+  <div class="why-grid">
+    <div class="why-list">
+      <div class="why-item">
+        <span class="why-num">01</span>
+        <div>
+          <h4>Fast Diagnostics</h4>
+          <p>Most issues are diagnosed the same day so you're never left waiting or wondering what's wrong.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <span class="why-num">02</span>
+        <div>
+          <h4>Transparent Pricing</h4>
+          <p>No hidden fees. You'll know the cost upfront before any work begins — always honest and fair.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <span class="why-num">03</span>
+        <div>
+          <h4>Local &amp; Accessible</h4>
+          <p>Based right here in Trinidad. Easy to reach, quick to respond, and genuinely invested in your satisfaction.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <span class="why-num">04</span>
+        <div>
+          <h4>All Brands Welcome</h4>
+          <p>Dell, HP, Lenovo, Acer, Asus, Apple, custom builds — we work on them all with care and expertise.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="t-dot"></div>
+        <div class="t-dot"></div>
+        <div class="t-dot"></div>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-line"><span class="prompt">$</span><span class="cmd">run diagnostics --device laptop</span></div>
+        <div class="terminal-line"><span class="out">✔ Hardware scan complete</span></div>
+        <div class="terminal-line"><span class="warn">⚠ RAM fault detected at slot 2</span></div>
+        <div class="terminal-line"><span class="out">✔ Virus scan: clean</span></div>
+        <div class="terminal-line"><span class="out">✔ HDD health: good</span></div>
+        <div class="terminal-line"><span class="prompt">$</span><span class="cmd">estimate --repair ram_replacement</span></div>
+        <div class="terminal-line"><span class="out">→ Estimated time: 2–4 hours</span></div>
+        <div class="terminal-line"><span class="out">→ Transparent quote provided</span></div>
+        <div class="terminal-line"><span class="prompt">$</span><span class="cmd">contact --name "Rajesh" --call now</span></div>
+        <div class="terminal-line"><span class="out">✔ Ready. Dial 1-868-787-1518</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Get In Touch</div>
+  <h2 class="section-title">Let's Fix It Together</h2>
+
+  <div class="contact-wrapper">
+    <div class="contact-info">
+      <a href="tel:18687871518" class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-item-label">Phone / WhatsApp</div>
+          <div class="contact-item-value">1-868-787-1518</div>
+        </div>
+      </a>
+      <a href="mailto:rajeshbridglalsinghcole@gmail.com" class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-item-label">Email</div>
+          <div class="contact-item-value">rajeshbridglalsinghcole<br>@gmail.com</div>
+        </div>
+      </a>
+      <div class="contact-item" style="cursor:default;">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-item-label">Location</div>
+          <div class="contact-item-value">Trinidad &amp; Tobago</div>
+        </div>
+      </div>
+      <div class="contact-item" style="cursor:default;">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-item-label">Availability</div>
+          <div class="contact-item-value">Mon – Sat, 8am – 6pm</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form-wrap">
+      <h3>Send a Message</h3>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" placeholder="John Doe" />
+      </div>
+      <div class="form-group">
+        <label>Phone / Email</label>
+        <input type="text" placeholder="+1-868-XXX-XXXX or email" />
+      </div>
+      <div class="form-group">
+        <label>Service Needed</label>
+        <select>
+          <option>Hardware Repair</option>
+          <option>Software Troubleshooting</option>
+          <option>Virus Removal</option>
+          <option>Data Recovery</option>
+          <option>Network Setup</option>
+          <option>Upgrade / Optimization</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Describe the Issue</label>
+        <textarea placeholder="Tell Rajesh what's going on with your device..."></textarea>
+      </div>
+      <a href="mailto:rajeshbridglalsinghcole@gmail.com" class="btn btn-primary" style="width:100%; justify-content:center;">Send via Email</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">© 2026 <span>Rajesh Bridglalsingh</span> Computer Service · Trinidad &amp; Tobago</div>
+  <div class="footer-copy">Built for fast, honest, local IT support.</div>
+</footer>
+
+</body>
+</html>
